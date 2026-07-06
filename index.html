@@ -1,0 +1,165 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Begoho 2023 US Amendment Builder</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">23</div>
+          <div>
+            <h1>2023 US Amendment</h1>
+            <p>Amendment builder</p>
+          </div>
+        </div>
+
+        <nav class="nav-list compact-nav">
+          <button class="nav-item active" data-view="single-review">Amendment Builder</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          US 2023 focus
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="topbar" aria-label="Case summary">
+          <div>
+            <p class="eyebrow">Current scope</p>
+            <h2>2023 US tax amendment builder</h2>
+          </div>
+          <div class="case-actions">
+            <button id="export-case" class="secondary-button" type="button">Export JSON</button>
+            <button id="reset-case" class="danger-button" type="button">Reset</button>
+          </div>
+        </section>
+
+        <section id="single-review" class="view active-view">
+          <div class="hero-panel travel-hero">
+            <div>
+              <p class="eyebrow">One form</p>
+              <h2>Start with residency and one missed Indian salary payment.</h2>
+              <p class="lede">This first version handles one clean case: you met the residency rule, received Indian salary after coming to the US, and that salary was missing from the filed 2023 return.</p>
+            </div>          </div>
+
+          <div class="content-grid">
+            <form id="review-form" class="panel form-grid">
+              <div class="wide form-section-title">
+                <p class="eyebrow">1. Residency</p>
+                <h3>Substantial presence test</h3>
+              </div>
+              <label>
+                First date you arrived in the US during 2023
+                <input name="arrivalDate" type="date" min="2023-01-01" max="2023-12-31">
+              </label>
+              <label>
+                Last date in the US during 2023
+                <input name="lastUsDate" type="date" min="2023-01-01" max="2023-12-31">
+              </label>
+              <label>
+                Days outside the US after arrival in 2023
+                <input name="daysOutsideAfterArrival" type="number" min="0" max="365" value="0">
+              </label>
+              <label>
+                US days in 2022
+                <input name="days2022" type="number" min="0" max="365" value="0">
+              </label>
+              <label>
+                US days in 2021
+                <input name="days2021" type="number" min="0" max="365" value="0">
+              </label>
+              <label>
+                2023 filing posture on original US return
+                <select name="originalReturnType">
+                  <option>Unsure</option>
+                  <option>Form 1040 full-year resident</option>
+                  <option>Dual-status return</option>
+                  <option>Form 1040-NR nonresident</option>
+                </select>
+              </label>
+              <label>
+                US residency start date for dual-status analysis
+                <input name="residencyStartDate" type="date" min="2023-01-01" max="2023-12-31" placeholder="Usually first 2023 US presence date">
+              </label>
+              <div class="wide calc-row">
+                <div class="action-row">
+                  <button id="calculate-spt" class="secondary-button" type="button">Calculate SPT</button>
+                </div>
+                <section id="spt-output" class="simple-output section-output" aria-live="polite"></section>
+              </div>
+
+              <div class="wide form-section-title">
+                <p class="eyebrow">2. Indian salary</p>
+                <h3>Indian salary received after US travel date</h3>
+              </div>
+              <div class="wide helper-box">
+                Complete this only after the SPT/residency date is known. For your current 2023 fact pattern, enter only Indian salary paid or credited on/after your US travel/residency start date. Keep Jan/Feb records outside this input if those salaries were paid before you came to the US.
+              </div>
+              <label>
+                Salary paid / credited date
+                <input name="postResidencySalaryPaidDate" type="date" min="2023-01-01" max="2023-12-31">
+                <span class="field-help">Find this in the Indian bank statement salary credit line. Use the bank credit date, not the payroll month.</span>
+              </label>
+              <label>
+                Gross Indian salary for that payment
+                <input name="salaryPaidOnAfterResidency" type="number" min="0" step="0.01" placeholder="Example: 85000">
+                <span class="field-help">Use the payslip gross earnings for that paid month. If you only have Form 16, use it to confirm the amount, but prefer the month-specific payslip.</span>
+              </label>
+              <label>
+                Net salary credited to bank
+                <input name="postResidencyNetSalaryCredit" type="number" min="0" step="0.01" placeholder="INR bank credit amount">
+                <span class="field-help">Copy the exact salary credit from your Indian bank statement. This helps reconcile gross salary, TDS, PF, professional tax, and other deductions.</span>
+              </label>
+              <label>
+                TDS / Indian income tax deducted for that payment
+                <input name="postResidencySalaryTds" type="number" min="0" step="0.01" placeholder="INR TDS for this salary">
+                <span class="field-help">Find this on the month payslip first. Cross-check with Form 16 Part B, Form 26AS, or AIS/TIS. Enter only the TDS tied to this post-travel salary, not full-year TDS.</span>
+              </label>
+              <label>
+                Exchange rate used for this salary
+                <input name="salaryExchangeRate" type="number" min="0" step="0.0001" placeholder="INR per 1 USD, example: 82.20">
+                <span class="field-help">US returns use USD. For a salary payment, use a reasonable INR-to-USD rate for the payment date and keep the rate source with your records.</span>
+              </label>
+              <label>
+                Salary amount in USD
+                <input name="salaryUsdAmount" type="number" min="0" step="0.01" placeholder="Auto-calculated or enter manually">
+                <span class="field-help">The app can calculate this from gross INR salary divided by exchange rate. This is the amount used in the amendment preview.</span>
+              </label>
+              <label>
+                Original 2023 AGI from filed return
+                <input name="originalAgi" type="number" step="0.01" placeholder="Form 1040 line 11 / original AGI">
+                <span class="field-help">Find this on your originally filed 2023 Form 1040, line 11. Form 1040-X line 1 needs this original amount in Column A.</span>
+              </label>
+              <label>
+                Evidence available for this salary?
+                <select name="salaryDocsReady">
+                  <option>Need to collect</option>
+                  <option>Bank credit only</option>
+                  <option>Payslip + bank credit</option>
+                  <option>Ready: payslip, bank credit, Form 16/26AS</option>
+                </select>
+                <span class="field-help">Best package: March payslip, bank statement credit, Form 16, and Form 26AS/AIS to support both income and tax paid.</span>
+              </label>
+              <div class="wide calc-row">
+                <div class="action-row">
+                  <button id="calculate-salary" class="secondary-button" type="button">Show Amendment Preview</button>
+                </div>
+                <section id="salary-output" class="simple-output section-output" aria-live="polite"></section>
+              </div>
+              <button class="primary-button wide" type="submit">Save This Step</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+
